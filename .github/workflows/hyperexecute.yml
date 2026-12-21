@@ -1,0 +1,23 @@
+name: Playwright 102 - HyperExecute
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  hyperexecute:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run HyperExecute
+        env:
+          LT_USERNAME: ${{ secrets.LT_USERNAME }}
+          LT_ACCESS_KEY: ${{ secrets.LT_ACCESS_KEY }}
+          HYPEREXECUTE_CLI_TOKEN: ${{ secrets.HYPEREXECUTE_CLI_TOKEN }}
+        run: |
+          curl -O https://downloads.lambdatest.com/hyperexecute/linux/hyperexecute
+          chmod +x hyperexecute
+          ./hyperexecute --config hyperexecute.yaml --user "$LT_USERNAME" --key "$LT_ACCESS_KEY"

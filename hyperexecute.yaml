@@ -1,0 +1,48 @@
+---
+version: 0.2
+globalTimeout: 90
+testSuiteTimeout: 90
+testSuiteStep: 90
+
+runson: linux
+concurrency: 2
+autosplit: true
+
+secrets:
+  - LT_USERNAME
+  - LT_ACCESS_KEY
+
+env:
+  LT_USERNAME: $LT_USERNAME
+  LT_ACCESS_KEY: $LT_ACCESS_KEY
+  TEST_MESSAGE: Welcome to TestMu AI
+  HYPEREXECUTE_BUILD_ID: Playwright 102
+
+pre:
+  - npm ci
+  - npm run build
+  - npx playwright install chromium
+  - npm cache verify
+
+cacheKey: "{{ checksum 'package-lock.json' }}"
+cacheDirectories:
+  - ~/.npm
+  - node_modules
+
+testDiscovery:
+  type: raw
+  mode: static
+  command: npx playwright test --list
+
+testRunnerCommand: npx playwright test --project=windows-chrome --project=linux-chrome --workers=2
+
+post:
+  - find test-results playwright-report -type f -maxdepth 3 2>/dev/null | sort
+
+artifacts:
+  - name: playwright-artifacts
+    location:
+      - test-results
+      - playwright-report
+    type: directory
+    download: true

@@ -1,0 +1,31 @@
+{
+  "name": "playwright-certificate",
+  "version": "1.0.0",
+  "description": "Playwright 102 TestMu AI certification assignment",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:local": "playwright test --project=chromium",
+    "test:cloud": "playwright test --project=windows-chrome --project=linux-chrome",
+    "test:headed": "playwright test --headed",
+    "test:report": "playwright show-report",
+    "build": "tsc --noEmit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Rjaju27/playwright-certificate.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/Rjaju27/playwright-certificate/issues"
+  },
+  "homepage": "https://github.com/Rjaju27/playwright-certificate#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}

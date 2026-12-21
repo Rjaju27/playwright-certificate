@@ -1,0 +1,79 @@
+import { defineConfig, devices, type Project } from '@playwright/test';
+
+const username = process.env.LT_USERNAME;
+const accessKey = process.env.LT_ACCESS_KEY;
+
+function testMuEndpoint(platform: string, name: string): string | undefined {
+  if (!username || !accessKey) return undefined;
+
+  const capabilities = {
+    browserName: 'Chrome',
+    browserVersion: 'latest',
+    'LT:Options': {
+      platform,
+      build: process.env.HYPEREXECUTE_BUILD_ID ?? 'Playwright 102',
+      name,
+      user: username,
+      accessKey,
+      network: true,
+      video: true,
+      console: true,
+      screenshot: true,
+      visual: true,
+    },
+  };
+
+  return `wss://cdp.lambdatest.com/playwright?capabilities=${encodeURIComponent(JSON.stringify(capabilities))}`;
+}
+
+const windowsEndpoint = testMuEndpoint('Windows 10', 'Windows 10 - Chrome latest');
+const linuxEndpoint = testMuEndpoint('Linux', 'Linux - Chrome latest');
+
+const projects: Project[] = [
+  {
+    name: 'chromium',
+    use: { ...devices['Desktop Chrome'], browserName: 'chromium' as const, headless: true },
+  },
+];
+
+if (windowsEndpoint) {
+  projects.push({
+    name: 'windows-chrome',
+    use: {
+      browserName: 'chromium',
+      headless: true,
+      connectOptions: { wsEndpoint: windowsEndpoint },
+    },
+  });
+}
+
+if (linuxEndpoint) {
+  projects.push({
+    name: 'linux-chrome',
+    use: {
+      browserName: 'chromium',
+      headless: true,
+      connectOptions: { wsEndpoint: linuxEndpoint },
+    },
+  });
+}
+
+export default defineConfig({
+  testDir: './tests',
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 1 : 0,
+  workers: 1,
+  reporter: [
+    ['list'],
+    ['html', { open: 'never', outputFolder: 'playwright-report' }],
+    ['junit', { outputFile: 'test-results/results.xml' }],
+  ],
+  use: {
+    baseURL: 'https://www.testmuai.com/selenium-playground/',
+    trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
+  },
+  projects,
+});
