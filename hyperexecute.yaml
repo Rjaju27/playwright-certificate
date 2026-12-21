@@ -21,7 +21,7 @@ env:
 pre:
   - echo "HyperExecute pre-step ready"
 
-cacheKey: "{{ checksum 'package-lock.json' }}"
+cacheKey: "playwright102-package-lock-v1"
 cacheDirectories:
   - ~/.npm
   - node_modules
