@@ -28,10 +28,14 @@ cacheDirectories:
   - ~/.npm
   - node_modules
 
+runtime:
+  - language: node
+    version: "22"
+
 testDiscovery:
   type: raw
-  mode: static
-  command: npm ci --no-audit --no-fund && npx playwright test --list --project=windows-scenario-1 --project=windows-scenario-2 --project=windows-scenario-3 --project=linux-scenario-1 --project=linux-scenario-2 --project=linux-scenario-3
+  mode: remote
+  command: npx playwright test --list --project=windows-scenario-1 --project=windows-scenario-2 --project=windows-scenario-3 --project=linux-scenario-1 --project=linux-scenario-2 --project=linux-scenario-3
 
 testRunnerCommand: npm run test:cloud -- --workers=2
 
