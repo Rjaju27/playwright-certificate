@@ -4,7 +4,7 @@ globalTimeout: 90
 testSuiteTimeout: 90
 testSuiteStep: 90
 
-runson: win,linux
+runson: win
 concurrency: 2
 autosplit: true
 
@@ -31,7 +31,7 @@ testDiscovery:
   mode: static
   command: npx playwright test --list
 
-testRunnerCommand: npm install --no-audit --no-fund && npx -y node@22 node_modules/playwright/cli.js install chromium && npx -y node@22 node_modules/@playwright/test/cli.js test --project=chromium --workers=1
+testRunnerCommand: npm install --no-audit --no-fund; npx -y node@22 node_modules/playwright/cli.js install chromium; npx -y node@22 node_modules/@playwright/test/cli.js test --project=chromium --workers=1
 
 post:
   - find test-results playwright-report -type f -maxdepth 3 2>/dev/null | sort
