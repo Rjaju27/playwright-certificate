@@ -16,7 +16,8 @@ env:
   LT_USERNAME: ${{.secrets.LT_USERNAME}}
   LT_ACCESS_KEY: ${{.secrets.LT_ACCESS_KEY}}
   TEST_MESSAGE: Welcome to TestMu AI
-  HYPEREXECUTE_BUILD_ID: Playwright 102
+  HYPEREXECUTE_BUILD_ID: ${{.env.HYPEREXECUTE_BUILD_ID}}
+  HYPEREXECUTE_TARGET_OS: ${{.env.HYPEREXECUTE_TARGET_OS}}
 
 pre:
   - npm ci --no-audit --no-fund
