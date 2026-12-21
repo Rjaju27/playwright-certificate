@@ -127,7 +127,7 @@ test.describe('TestMu AI Selenium Playground', () => {
     await page.getByText('Drag & Drop Sliders', { exact: true }).click();
     await expect(page).toHaveURL(/drag-drop-range-sliders-demo/);
     await waitForHydration(page);
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(2000);
 
     const sliderCard = page
       .getByRole('heading', { name: 'Default value 15', exact: true })
@@ -135,9 +135,11 @@ test.describe('TestMu AI Selenium Playground', () => {
     const slider = sliderCard.getByRole('slider');
     const sliderValue = sliderCard.getByRole('status');
 
-    await slider.fill('95');
-    await slider.dispatchEvent('input');
-    await slider.dispatchEvent('change');
+    await slider.focus();
+    await slider.press('End');
+    for (let step = 0; step < 5; step += 1) {
+      await slider.press('ArrowLeft');
+    }
     await page.waitForTimeout(300);
     await expect(slider).toHaveValue('95');
     await expect(sliderValue).toHaveText('95');

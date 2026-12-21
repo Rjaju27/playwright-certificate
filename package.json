@@ -24,7 +24,7 @@
   },
   "homepage": "https://github.com/Rjaju27/playwright-certificate#readme",
   "devDependencies": {
-    "@playwright/test": "^1.66.1",
+    "@playwright/test": "^1.55.0",
     "@types/node": "^26.6.12",
     "dotenv": "^18.0.10",
     "typescript": "^7.1.2"
