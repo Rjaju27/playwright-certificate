@@ -43,9 +43,12 @@ test.describe('TestMu AI Selenium Playground', () => {
     const sliderValue = sliderCard.getByRole('status');
 
     await slider.focus();
-    for (let value = 15; value < 95; value += 1) {
-      await slider.press('ArrowRight');
-    }
+    await slider.press('End');
+    await slider.press('ArrowLeft');
+    await slider.press('ArrowLeft');
+    await slider.press('ArrowLeft');
+    await slider.press('ArrowLeft');
+    await slider.press('ArrowLeft');
     await expect(slider).toHaveValue('95');
     await expect(sliderValue).toHaveText('95');
   });

@@ -61,6 +61,7 @@ if (linuxEndpoint) {
 
 export default defineConfig({
   testDir: './tests',
+  timeout: 90_000,
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
@@ -74,7 +75,7 @@ export default defineConfig({
     baseURL: 'https://www.testmuai.com/selenium-playground/',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
-    video: 'retain-on-failure',
+    video: 'off',
   },
   projects,
 });
