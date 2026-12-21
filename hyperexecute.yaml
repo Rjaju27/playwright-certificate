@@ -19,7 +19,7 @@ env:
   HYPEREXECUTE_BUILD_ID: Playwright 102
 
 pre:
-  - echo "HyperExecute pre-step ready"
+  - echo "Installing dependencies and Playwright browser"
 
 cacheKey: "playwright102-package-lock-v1"
 cacheDirectories:

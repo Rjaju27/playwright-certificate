@@ -7,6 +7,10 @@ on:
 
 jobs:
   hyperexecute:
+    strategy:
+      fail-fast: false
+      matrix:
+        runson: [win, linux]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -16,8 +20,11 @@ jobs:
         env:
           LT_USERNAME: ${{ secrets.LT_USERNAME }}
           LT_ACCESS_KEY: ${{ secrets.LT_ACCESS_KEY }}
-          HYPEREXECUTE_CLI_TOKEN: ${{ secrets.HYPEREXECUTE_CLI_TOKEN }}
         run: |
-          curl -O https://downloads.lambdatest.com/hyperexecute/linux/hyperexecute
+          curl -fL -o hyperexecute https://downloads.lambdatest.com/hyperexecute/linux/hyperexecute
           chmod +x hyperexecute
-          ./hyperexecute --config hyperexecute.yaml --user "$LT_USERNAME" --key "$LT_ACCESS_KEY"
+          ./hyperexecute \
+            --config hyperexecute.yaml \
+            --runson "${{ matrix.runson }}" \
+            --user "$LT_USERNAME" \
+            --key "$LT_ACCESS_KEY"

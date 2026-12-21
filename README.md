@@ -43,5 +43,14 @@ The Playwright configuration enables traces, screenshots, video, network logs, a
 
 ## HyperExecute
 
-Configure `LT_USERNAME`, `LT_ACCESS_KEY`, and `HYPEREXECUTE_CLI_TOKEN` as private CI or HyperExecute secrets.
-The supplied `hyperexecute.yaml` includes dependency pre-steps, npm caching, secret management, environment injection, artifact collection, and parallel execution on Windows 10 and Linux Chrome projects.
+Configure `LT_USERNAME` and `LT_ACCESS_KEY` as private GitHub or HyperExecute secrets.
+The supplied `hyperexecute.yaml` includes dependency pre-steps, npm caching, secret management, environment injection, artifacts, and a Playwright Chromium runner.
+The GitHub Actions workflow launches two HyperExecute jobs in parallel: one for `win` and one for `linux`.
+
+## Submission checklist
+
+- Push all source and configuration files to GitHub.
+- Share the repository privately with `admin@testmuaicertifications.com`.
+- Submit the GitHub repository URL.
+- Submit the HyperExecute job ID and task/session IDs from the Windows and Linux runs.
+- Keep real LambdaTest credentials only in `.env` or the secret stores; never commit `.env`.

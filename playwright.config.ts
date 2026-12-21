@@ -33,7 +33,12 @@ const linuxEndpoint = testMuEndpoint('Linux', 'Linux - Chrome latest');
 const projects: Project[] = [
   {
     name: 'chromium',
-    use: { ...devices['Desktop Chrome'], browserName: 'chromium' as const, headless: true },
+    use: {
+      ...devices['Desktop Chrome'],
+      browserName: 'chromium' as const,
+      headless: true,
+      video: 'off',
+    },
   },
 ];
 
@@ -43,6 +48,7 @@ if (windowsEndpoint) {
     use: {
       browserName: 'chromium',
       headless: true,
+      video: 'off',
       connectOptions: { wsEndpoint: windowsEndpoint },
     },
   });
@@ -54,6 +60,7 @@ if (linuxEndpoint) {
     use: {
       browserName: 'chromium',
       headless: true,
+      video: 'off',
       connectOptions: { wsEndpoint: linuxEndpoint },
     },
   });
@@ -75,7 +82,7 @@ export default defineConfig({
     baseURL: 'https://www.testmuai.com/selenium-playground/',
     trace: 'retain-on-failure',
     screenshot: 'on',
-    video: 'off',
+    video: 'on',
   },
   projects,
 });
