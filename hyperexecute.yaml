@@ -35,9 +35,9 @@ runtime:
 testDiscovery:
   type: raw
   mode: remote
-  command: npx playwright test --list --project=windows-scenario-1 --project=windows-scenario-2 --project=windows-scenario-3 --project=linux-scenario-1 --project=linux-scenario-2 --project=linux-scenario-3
+  command: echo "tests/playground.spec.ts"
 
-testRunnerCommand: npm run test:cloud -- --workers=2
+testRunnerCommand: npx playwright test tests/playground.spec.ts --workers=3
 
 post:
   - echo "Playwright artifacts are ready"
