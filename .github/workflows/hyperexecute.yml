@@ -23,6 +23,10 @@ jobs:
           HYPEREXECUTE_BUILD_ID: ${{ github.run_id }}-${{ matrix.runson }}
           HYPEREXECUTE_TARGET_OS: ${{ matrix.runson }}
         run: |
+          if [ -z "$LT_USERNAME" ] || [ -z "$LT_ACCESS_KEY" ]; then
+            echo "::error::Configure LT_USERNAME and LT_ACCESS_KEY as GitHub Actions secrets."
+            exit 1
+          fi
           curl -fL -o hyperexecute https://downloads.lambdatest.com/hyperexecute/linux/hyperexecute
           chmod +x hyperexecute
           ./hyperexecute \
