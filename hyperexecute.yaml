@@ -1,5 +1,5 @@
 ---
-version: 0.2
+version: 0.1
 globalTimeout: 90
 testSuiteTimeout: 90
 testSuiteStep: 90
@@ -13,16 +13,13 @@ secrets:
   - LT_ACCESS_KEY
 
 env:
-  LT_USERNAME: $LT_USERNAME
-  LT_ACCESS_KEY: $LT_ACCESS_KEY
+  LT_USERNAME: ${{.secrets.LT_USERNAME}}
+  LT_ACCESS_KEY: ${{.secrets.LT_ACCESS_KEY}}
   TEST_MESSAGE: Welcome to TestMu AI
   HYPEREXECUTE_BUILD_ID: Playwright 102
 
 pre:
-  - npm ci
-  - npm run build
-  - npx playwright install chromium
-  - npm cache verify
+  - echo "HyperExecute pre-step ready"
 
 cacheKey: "{{ checksum 'package-lock.json' }}"
 cacheDirectories:
@@ -34,7 +31,7 @@ testDiscovery:
   mode: static
   command: npx playwright test --list
 
-testRunnerCommand: npx playwright test --project=windows-chrome --project=linux-chrome --workers=2
+testRunnerCommand: npm install --no-audit --no-fund && npx -y node@22 node_modules/@playwright/test/cli.js test --project=windows-chrome --project=linux-chrome --workers=2
 
 post:
   - find test-results playwright-report -type f -maxdepth 3 2>/dev/null | sort
