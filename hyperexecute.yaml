@@ -1,8 +1,8 @@
 ---
 version: 0.1
-globalTimeout: 180
-testSuiteTimeout: 180
-testSuiteStep: 180
+globalTimeout: 150
+testSuiteTimeout: 150
+testSuiteStep: 150
 
 runson: linux
 concurrency: 2
@@ -31,7 +31,7 @@ cacheDirectories:
 testDiscovery:
   type: raw
   mode: static
-  command: npx playwright test --list --project=windows-scenario-1 --project=windows-scenario-2 --project=windows-scenario-3 --project=linux-scenario-1 --project=linux-scenario-2 --project=linux-scenario-3
+  command: npm ci --no-audit --no-fund && npx playwright test --list --project=windows-scenario-1 --project=windows-scenario-2 --project=windows-scenario-3 --project=linux-scenario-1 --project=linux-scenario-2 --project=linux-scenario-3
 
 testRunnerCommand: npm run test:cloud -- --workers=2
 
