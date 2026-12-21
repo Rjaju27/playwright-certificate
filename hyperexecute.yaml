@@ -1,8 +1,8 @@
 ---
 version: 0.1
-globalTimeout: 90
-testSuiteTimeout: 90
-testSuiteStep: 90
+globalTimeout: 180
+testSuiteTimeout: 180
+testSuiteStep: 180
 
 runson: linux
 concurrency: 2
@@ -19,7 +19,8 @@ env:
   HYPEREXECUTE_BUILD_ID: Playwright 102
 
 pre:
-  - echo "Installing dependencies and Playwright browser"
+  - npm ci --no-audit --no-fund
+  - npx playwright install chromium
 
 cacheKey: "playwright102-package-lock-v1"
 cacheDirectories:
@@ -29,9 +30,9 @@ cacheDirectories:
 testDiscovery:
   type: raw
   mode: static
-  command: npx playwright test --list
+  command: npx playwright test --list --project=windows-chrome --project=linux-chrome
 
-testRunnerCommand: npm install --no-audit --no-fund; npx -y node@22 node_modules/playwright/cli.js install chromium; npx -y node@22 node_modules/@playwright/test/cli.js test --project=chromium --workers=1
+testRunnerCommand: npm run test:cloud -- --workers=2
 
 post:
   - echo "Playwright artifacts are ready"

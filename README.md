@@ -44,8 +44,8 @@ The Playwright configuration enables traces, screenshots, video, network logs, a
 ## HyperExecute
 
 Configure `LT_USERNAME` and `LT_ACCESS_KEY` as private GitHub or HyperExecute secrets.
-The supplied `hyperexecute.yaml` includes dependency pre-steps, npm caching, secret management, environment injection, artifacts, and a Playwright Chromium runner.
-The GitHub Actions workflow launches two HyperExecute jobs in parallel: one for `win` and one for `linux`.
+The supplied `hyperexecute.yaml` includes dependency pre-steps and Chromium setup, npm and `node_modules` caching, secret management, environment injection, artifacts, and a runner that executes the `windows-chrome` and `linux-chrome` Playwright projects in parallel.
+The GitHub Actions workflow launches two HyperExecute jobs in parallel: one for `win` and one for `linux`. Each job uses the same TestMu AI Chrome projects, targeting Windows 10 and Linux remotely.
 
 ## Submission checklist
 

@@ -1,5 +1,25 @@
 import { test, expect, type Page } from '@playwright/test';
 
+async function acceptCookieConsent(page: Page): Promise<void> {
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const buttons = page.getByRole('button');
+    const buttonCount = await buttons.count();
+
+    for (let index = 0; index < buttonCount; index += 1) {
+      const button = buttons.nth(index);
+      if (!(await button.isVisible())) continue;
+
+      const label = ((await button.textContent()) || '').trim();
+      if (/accept all|allow all|accept cookies|allow cookies|accept all cookies/i.test(label)) {
+        await button.click();
+        await page.waitForTimeout(300);
+      }
+    }
+
+    await page.waitForTimeout(300);
+  }
+}
+
 async function openPlayground(page: Page): Promise<void> {
   await page.addInitScript(() => {
     const removeCookieOverlays = () => {
@@ -74,23 +94,7 @@ async function openPlayground(page: Page): Promise<void> {
 
   await page.goto('/selenium-playground/');
   await expect(page.locator('body')).toBeVisible();
-
-  const cookieDialog = page.getByRole('dialog');
-  if (await cookieDialog.count()) {
-    const acceptButton = cookieDialog
-      .getByRole('button', { name: /accept|allow|agree|got it/i })
-      .first();
-    if (await acceptButton.isVisible()) {
-      await acceptButton.click();
-    }
-  }
-
-  const acceptButton = page
-    .getByRole('button', { name: /accept (all )?cookies|allow (all )?cookies|accept|agree/i })
-    .first();
-  if (await acceptButton.isVisible()) {
-    await acceptButton.click();
-  }
+  await acceptCookieConsent(page);
 }
 
 async function waitForHydration(page: Page): Promise<void> {
@@ -135,12 +139,36 @@ test.describe('TestMu AI Selenium Playground', () => {
     const slider = sliderCard.getByRole('slider');
     const sliderValue = sliderCard.getByRole('status');
 
-    await slider.focus();
-    await slider.press('End');
-    for (let step = 0; step < 5; step += 1) {
-      await slider.press('ArrowLeft');
+    await expect(slider).toHaveValue('15');
+    const box = await slider.boundingBox();
+    if (!box) throw new Error('Default value 15 slider is not visible');
+
+    const thumbInset = 8;
+    const usableWidth = box.width - (thumbInset * 2);
+    const startX = box.x + thumbInset + usableWidth * (15 / 100);
+    const targetX = box.x + thumbInset + usableWidth * (95 / 100);
+    const y = box.y + box.height / 2;
+
+    await page.mouse.move(startX, y);
+    await page.mouse.down();
+    await page.mouse.move(targetX, y, { steps: 20 });
+    await page.mouse.up();
+
+    await expect.poll(async () => {
+      const value = Number(await slider.inputValue());
+      return value >= 90 && value <= 100;
+    }).toBe(true);
+    const draggedValue = Number(await slider.inputValue());
+    if (draggedValue > 95) {
+      for (let step = 0; step < draggedValue - 95; step += 1) {
+        await slider.press('ArrowLeft');
+      }
+    } else if (draggedValue < 95) {
+      for (let step = 0; step < 95 - draggedValue; step += 1) {
+        await slider.press('ArrowRight');
+      }
     }
-    await page.waitForTimeout(300);
+
     await expect(slider).toHaveValue('95');
     await expect(sliderValue).toHaveText('95');
   });
