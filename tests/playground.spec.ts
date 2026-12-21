@@ -3,6 +3,23 @@ import { test, expect, type Page } from '@playwright/test';
 async function openPlayground(page: Page): Promise<void> {
   await page.goto('/selenium-playground/');
   await expect(page.locator('body')).toBeVisible();
+
+  const cookieDialog = page.getByRole('dialog');
+  if (await cookieDialog.count()) {
+    const acceptButton = cookieDialog
+      .getByRole('button', { name: /accept|allow|agree|got it/i })
+      .first();
+    if (await acceptButton.isVisible()) {
+      await acceptButton.click();
+    }
+  }
+
+  const acceptButton = page
+    .getByRole('button', { name: /accept (all )?cookies|allow (all )?cookies|accept|agree/i })
+    .first();
+  if (await acceptButton.isVisible()) {
+    await acceptButton.click();
+  }
 }
 
 async function waitForHydration(page: Page): Promise<void> {
