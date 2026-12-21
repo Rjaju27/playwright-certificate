@@ -22,9 +22,15 @@ npm run test:report
 Set credentials as environment variables:
 
 ```bash
-export LT_USERNAME="your-username"
-export LT_ACCESS_KEY="your-access-key"
-export TEST_MESSAGE="Welcome to TestMu AI"
+cp .env.example .env
+```
+
+Edit `.env` and keep real credentials there:
+
+```dotenv
+LT_USERNAME=your-username
+LT_ACCESS_KEY=your-access-key
+TEST_MESSAGE=Welcome to TestMu AI
 ```
 
 Run the Windows and Linux Chrome configurations:

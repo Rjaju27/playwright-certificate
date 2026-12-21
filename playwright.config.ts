@@ -1,4 +1,5 @@
 import { defineConfig, devices, type Project } from '@playwright/test';
+import 'dotenv/config';
 
 const username = process.env.LT_USERNAME;
 const accessKey = process.env.LT_ACCESS_KEY;
