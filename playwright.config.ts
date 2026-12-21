@@ -74,7 +74,7 @@ export default defineConfig({
   use: {
     baseURL: 'https://www.testmuai.com/selenium-playground/',
     trace: 'retain-on-failure',
-    screenshot: 'only-on-failure',
+    screenshot: 'on',
     video: 'off',
   },
   projects,

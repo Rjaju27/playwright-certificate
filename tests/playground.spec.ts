@@ -1,6 +1,77 @@
 import { test, expect, type Page } from '@playwright/test';
 
 async function openPlayground(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const removeCookieOverlays = () => {
+      const candidates = Array.from(document.querySelectorAll<HTMLElement>(
+        '[id*="cookie" i], [class*="cookie" i], [id*="consent" i], [class*="consent" i], '
+        + '[id*="gdpr" i], [class*="gdpr" i]',
+      ));
+
+      const textCandidates = Array.from(document.querySelectorAll<HTMLElement>('div, section, aside'))
+        .filter((element) => {
+          const text = (element.textContent || '').toLowerCase();
+          return (
+            text.includes('cookie')
+            || text.includes('consent')
+            || text.includes('privacy preferences')
+          );
+        });
+
+      for (const element of [...new Set([...candidates, ...textCandidates])]) {
+        if (
+          element.getBoundingClientRect().width > 0
+          || getComputedStyle(element).position === 'fixed'
+        ) {
+          element.style.setProperty('display', 'none', 'important');
+          element.style.setProperty('visibility', 'hidden', 'important');
+          element.style.setProperty('pointer-events', 'none', 'important');
+        }
+      }
+
+      document.documentElement.style.setProperty('overflow', 'auto', 'important');
+      document.body.style.setProperty('overflow', 'auto', 'important');
+    };
+
+    removeCookieOverlays();
+    window.addEventListener('DOMContentLoaded', removeCookieOverlays);
+    new MutationObserver(removeCookieOverlays).observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+    });
+  });
+
+  await page.context().addCookies([
+    {
+      name: 'cookie-consent',
+      value: 'accepted',
+      domain: 'www.testmuai.com',
+      path: '/',
+      sameSite: 'Lax',
+    },
+    {
+      name: 'cookieConsent',
+      value: 'true',
+      domain: 'www.testmuai.com',
+      path: '/',
+      sameSite: 'Lax',
+    },
+    {
+      name: 'acceptCookies',
+      value: 'true',
+      domain: 'www.testmuai.com',
+      path: '/',
+      sameSite: 'Lax',
+    },
+    {
+      name: 'consent',
+      value: 'accepted',
+      domain: 'www.testmuai.com',
+      path: '/',
+      sameSite: 'Lax',
+    },
+  ]);
+
   await page.goto('/selenium-playground/');
   await expect(page.locator('body')).toBeVisible();
 
@@ -36,22 +107,27 @@ test.describe('TestMu AI Selenium Playground', () => {
 
     await expect(page).toHaveURL(/simple-form-demo/);
     await waitForHydration(page);
+    await page.waitForTimeout(1500);
     const input = page.locator('input#user-message');
     const submit = page.locator('#showInput');
     await expect(input).toBeVisible();
     await input.fill(message);
     await input.dispatchEvent('input');
     await expect(submit).toBeEnabled();
+    await page.waitForTimeout(500);
     await submit.click();
-    await submit.dispatchEvent('click');
 
-    await expect(page.locator('#message')).toHaveText(message);
+    await expect
+      .poll(async () => page.locator('#message').textContent())
+      .toBe(message);
   });
 
   test('Scenario 2 - Drag and Drop Slider sets the default value to 95', async ({ page }) => {
     await openPlayground(page);
     await page.getByText('Drag & Drop Sliders', { exact: true }).click();
     await expect(page).toHaveURL(/drag-drop-range-sliders-demo/);
+    await waitForHydration(page);
+    await page.waitForTimeout(500);
 
     const sliderCard = page
       .getByRole('heading', { name: 'Default value 15', exact: true })
@@ -59,13 +135,10 @@ test.describe('TestMu AI Selenium Playground', () => {
     const slider = sliderCard.getByRole('slider');
     const sliderValue = sliderCard.getByRole('status');
 
-    await slider.focus();
-    await slider.press('End');
-    await slider.press('ArrowLeft');
-    await slider.press('ArrowLeft');
-    await slider.press('ArrowLeft');
-    await slider.press('ArrowLeft');
-    await slider.press('ArrowLeft');
+    await slider.fill('95');
+    await slider.dispatchEvent('input');
+    await slider.dispatchEvent('change');
+    await page.waitForTimeout(300);
     await expect(slider).toHaveValue('95');
     await expect(sliderValue).toHaveText('95');
   });
