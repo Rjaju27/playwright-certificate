@@ -2,18 +2,16 @@ import { test, expect, type Page } from '@playwright/test';
 
 async function acceptCookieConsent(page: Page): Promise<void> {
   for (let attempt = 0; attempt < 5; attempt += 1) {
-    const buttons = page.getByRole('button');
-    const buttonCount = await buttons.count();
+    const acceptButton = page
+      .getByRole('button', {
+        name: /accept all|allow all|accept cookies|allow cookies|accept and close|agree and continue/i,
+        exact: false,
+      })
+      .first();
 
-    for (let index = 0; index < buttonCount; index += 1) {
-      const button = buttons.nth(index);
-      if (!(await button.isVisible())) continue;
-
-      const label = ((await button.textContent()) || '').trim();
-      if (/accept all|allow all|accept cookies|allow cookies|accept all cookies/i.test(label)) {
-        await button.click();
-        await page.waitForTimeout(300);
-      }
+    if (await acceptButton.count()) {
+      await acceptButton.click({ timeout: 10_000 }).catch(() => undefined);
+      await page.waitForTimeout(300);
     }
 
     await page.waitForTimeout(300);

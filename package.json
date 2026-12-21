@@ -6,7 +6,7 @@
   "scripts": {
     "test": "playwright test",
     "test:local": "playwright test --project=chromium",
-    "test:cloud": "playwright test --project=windows-chrome --project=linux-chrome",
+    "test:cloud": "playwright test --project=windows-scenario-1 --project=windows-scenario-2 --project=windows-scenario-3 --project=linux-scenario-1 --project=linux-scenario-2 --project=linux-scenario-3",
     "test:headed": "playwright test --headed",
     "test:report": "playwright show-report",
     "build": "tsc --noEmit"

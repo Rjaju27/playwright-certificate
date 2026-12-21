@@ -27,9 +27,6 @@ function testMuEndpoint(platform: string, name: string): string | undefined {
   return `wss://cdp.lambdatest.com/playwright?capabilities=${encodeURIComponent(JSON.stringify(capabilities))}`;
 }
 
-const windowsEndpoint = testMuEndpoint('Windows 10', 'Windows 10 - Chrome latest');
-const linuxEndpoint = testMuEndpoint('Linux', 'Linux - Chrome latest');
-
 const projects: Project[] = [
   {
     name: 'chromium',
@@ -42,33 +39,59 @@ const projects: Project[] = [
   },
 ];
 
-if (windowsEndpoint) {
-  projects.push({
-    name: 'windows-chrome',
-    use: {
-      browserName: 'chromium',
-      headless: true,
-      video: 'off',
-      connectOptions: { wsEndpoint: windowsEndpoint },
-    },
-  });
+const cloudProjects = [
+  { suffix: 'scenario-1', grep: /Scenario 1/, label: 'Scenario 1 - Simple Form' },
+  { suffix: 'scenario-2', grep: /Scenario 2/, label: 'Scenario 2 - Slider Drag' },
+  { suffix: 'scenario-3', grep: /Scenario 3/, label: 'Scenario 3 - Input Form' },
+];
+
+const targetOs = process.env.HYPEREXECUTE_TARGET_OS;
+
+if (!targetOs || targetOs === 'win') {
+  for (const cloudProject of cloudProjects) {
+    const endpoint = testMuEndpoint(
+      'Windows 10',
+      `Windows 10 - Chrome latest - ${cloudProject.label}`,
+    );
+    if (endpoint) {
+      projects.push({
+        name: `windows-${cloudProject.suffix}`,
+        grep: cloudProject.grep,
+        use: {
+          browserName: 'chromium',
+          headless: true,
+          video: 'off',
+          connectOptions: { wsEndpoint: endpoint },
+        },
+      });
+    }
+  }
 }
 
-if (linuxEndpoint) {
-  projects.push({
-    name: 'linux-chrome',
-    use: {
-      browserName: 'chromium',
-      headless: true,
-      video: 'off',
-      connectOptions: { wsEndpoint: linuxEndpoint },
-    },
-  });
+if (!targetOs || targetOs === 'linux') {
+  for (const cloudProject of cloudProjects) {
+    const endpoint = testMuEndpoint(
+      'Linux',
+      `Linux - Chrome latest - ${cloudProject.label}`,
+    );
+    if (endpoint) {
+      projects.push({
+        name: `linux-${cloudProject.suffix}`,
+        grep: cloudProject.grep,
+        use: {
+          browserName: 'chromium',
+          headless: true,
+          video: 'off',
+          connectOptions: { wsEndpoint: endpoint },
+        },
+      });
+    }
+  }
 }
 
 export default defineConfig({
   testDir: './tests',
-  timeout: 90_000,
+  timeout: 180_000,
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI || process.env.HYPEREXECUTE_BUILD_ID ? 2 : 0,
